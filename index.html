@@ -1,0 +1,730 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Yamo - Быстрая и простая доставка в Тбилиси. Заказывайте еду, продукты или что угодно с местных рынков.">
+  <meta name="keywords" content="доставка, Тбилиси, еда, рынки, по запросу, Yamo">
+  <meta property="og:title" content="Yamo - Тбилиси">
+  <meta property="og:description" content="Заказывайте еду, продукты или что угодно в Тбилиси с Yamo. Быстро, просто, локально.">
+  <meta property="og:image" content="https://yamo.ge/hero-image.webp">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Yamo - Тбилиси">
+  <meta name="twitter:description" content="Быстрая доставка еды, продуктов и товаров по запросу в Тбилиси.">
+  <meta name="twitter:image" content="https://yamo.ge/hero-image.webp">
+  <title>Yamo | გადატანა მარტივად</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" href="https://yamo.ge/favicon.ico">
+  <style>
+    :root {
+      --primary: #6c5ce7;
+      --secondary: #fd79a8;
+      --accent: #00cec9;
+      --dark: #2d3436;
+      --light: #f8f8f8;
+      --gray: #dfe6e9;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      line-height: 1.6;
+    }
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #5d4ae3 100%);
+      color: white;
+      padding: 1.5rem 0;
+      position: relative;
+    }
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      font-weight: bold;
+      font-size: 1.8rem;
+    }
+    .logo i {
+      margin-right: 0.5rem;
+      font-size: 2rem;
+    }
+    nav ul {
+      display: flex;
+      list-style: none;
+    }
+    nav li {
+      margin-left: 1.5rem;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity 0.3s;
+    }
+    nav a:hover {
+      opacity: 0.8;
+    }
+    .lang-switch {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .lang-switch button {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .lang-switch button:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .hero {
+      background: linear-gradient(rgba(108, 92, 231, 0.9), rgba(108, 92, 231, 0.8)), url('https://yamo.ge/hero-image.webp') center/cover no-repeat;
+      color: white;
+      padding: 4rem 0;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      font-size: 1.3rem;
+      max-width: 700px;
+      margin: 0 auto 2rem;
+    }
+    .app-badges {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .app-badge {
+      background: white;
+      color: var(--primary);
+      padding: 0.7rem 1.5rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .app-badge:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    .app-badge i {
+      margin-right: 0.5rem;
+    }
+    .features {
+      padding: 4rem 0;
+      background: white;
+    }
+    .section-title {
+      text-align: center;
+      margin-bottom: 3rem;
+      font-size: 2.2rem;
+      color: var(--dark);
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+    .feature {
+      background: var(--light);
+      padding: 2rem;
+      border-radius: 1rem;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s;
+    }
+    .feature:hover {
+      transform: translateY(-5px);
+    }
+    .feature i {
+      font-size: 2.5rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+    .feature h3 {
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+    }
+    .how-it-works {
+      padding: 4rem 0;
+      background: var(--light);
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    .step {
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .step-number {
+      background: var(--primary);
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin: 0 auto 1rem;
+    }
+    .forms {
+      padding: 4rem 0;
+      background: white;
+    }
+    .form-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .form-card {
+      background: var(--light);
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    .form-card h3 {
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+    }
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--gray);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .btn-primary {
+      background: white;
+      color: var(--secondary);
+    }
+    .btn-outline {
+      background: transparent;
+      color: white;
+      border: 2px solid white;
+    }
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    .cta {
+      padding: 4rem 0;
+      background: linear-gradient(135deg, var(--secondary) 0%, #fc6da9 100%);
+      color: white;
+      text-align: center;
+    }
+    .cta h2 {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+    .cta-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+    footer {
+      background: var(--dark);
+      color: white;
+      padding: 2rem 0;
+      text-align: center;
+    }
+    .footer-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      text-align: left;
+    }
+    .footer-links h4 {
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+    }
+    .footer-links ul {
+      list-style: none;
+    }
+    .footer-links li {
+      margin-bottom: 0.5rem;
+    }
+    .footer-links a {
+      color: var(--gray);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover {
+      color: white;
+    }
+    .social-links {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .social-links a {
+      color: white;
+      font-size: 1.5rem;
+      transition: color 0.3s;
+    }
+    .social-links a:hover {
+      color: var(--secondary);
+    }
+    .copyright {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        text-align: center;
+      }
+      nav ul {
+        margin-top: 1rem;
+        justify-content: center;
+      }
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+      .hero p {
+        font-size: 1.1rem;
+      }
+      .app-badges {
+        flex-direction: column;
+        align-items: center;
+      }
+      .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-XXXXX-X"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'UA-XXXXX-X');
+  </script>
+  <script>
+    function setLang(lang) {
+      const translations = {
+        ka: {
+          tagline: "ყველაფერი რაც გინდა, ადგილზე — სწრაფად და მარტივად",
+          features: "ჩვენი შესაძლებლობები",
+          f1: "მიტანა ბაზრიდან და მაღაზიიდან",
+          f1desc: "Yamo გაძლევს საშუალებას, გამოიძახო კურიერი პროდუქტების, პურის ან ნებისმიერი ნივთისთვის მეზობელი ბაზრიდან.",
+          f2: "გადატანა მოთხოვნით",
+          f2desc: "თქვი უბრალოდ 'მინდა ლიმონი და წყალი' — და Yamo იზრუნებს დანარჩენზე.",
+          f3: "გამჭვირვალე კავშირი კურიერთან",
+          f3desc: "დაწერე, დააწკაპუნე ან ილაპარაკე — ყველაფერი რეალურ დროში.",
+          howItWorks: "როგორ მუშაობს",
+          step1: "ჩამოტვირთე აპი",
+          step1desc: "ჩამოტვირთე Yamo აპი App Store-იდან ან Google Play-იდან",
+          step2: "აირჩიე სერვისი",
+          step2desc: "აირჩიე რესტორნებიდან, ბაზრებიდან ან გამოიყენე მოთხოვნით მიტანის სერვისი",
+          step3: "მიიღე შეკვეთა",
+          step3desc: "თვალი ადევნე შეკვეთას რეალურ დროში და ისიამოვნე სწრაფი მიწოდებით",
+          forms: "შემოგვიერთდი",
+          formUsers: "მომხმარებლებისთვის",
+          formUsersDesc: "გამოიწერე ბეტა-ტესტისთვის და მიიღე 50% ფასდაკლება პირველ შეკვეთაზე",
+          formPartners: "პარტნიორებისთვის",
+          formPartnersDesc: "შემოუერთდი ჩვენს პლატფორმას, მიიღე 10% კომისია პირველი 3 თვის განმავლობაში",
+          formCouriers: "კურიერებისთვის",
+          formCouriersDesc: "იშოვე ფული თქვენი გრაფიკით, Google Maps-ის ზუსტი ნავიგაციით",
+          cta: "გახდი პირველი მომხმარებელი!",
+          cta2: "გამოიწერე ბეტა-ტესტი ან შემოგვიერთდი როგორც პარტნიორი ან კურიერი",
+          download: "გამოიწერე ბეტა-ტესტი",
+          joinPartner: "შემოუერთდი პარტნიორად",
+          joinCourier: "გახდი კურიერი",
+          formName: "სახელი",
+          formEmail: "ელ. ფოსტა",
+          formPhone: "ტელეფონი",
+          formPartnerName: "რესტორნის/მაღაზიის სახელი",
+          submit: "გაგზავნა",
+          footer: "© 2025 Yamo — თბილისი, საქართველო"
+        },
+        en: {
+          tagline: "Everything you need — delivered fast and easy",
+          features: "Our Features",
+          f1: "Delivery from markets and shops",
+          f1desc: "Yamo lets you request a courier for groceries, bread, or any items from the local market.",
+          f2: "On-demand errands",
+          f2desc: "Just say 'I need lemons and water' — Yamo handles the rest.",
+          f3: "Real-time courier communication",
+          f3desc: "Write, click or talk — all in real-time with your courier.",
+          howItWorks: "How it works",
+          step1: "Download the app",
+          step1desc: "Download the Yamo app from App Store or Google Play",
+          step2: "Choose your service",
+          step2desc: "Choose from restaurants, markets, or use our on-demand service",
+          step3: "Receive your order",
+          step3desc: "Track your order in real-time and enjoy quick delivery",
+          forms: "Join Us",
+          formUsers: "For Users",
+          formUsersDesc: "Sign up for the beta test and get 50% off your first order",
+          formPartners: "For Partners",
+          formPartnersDesc: "Join our platform with a 10% commission for the first 3 months",
+          formCouriers: "For Couriers",
+          formCouriersDesc: "Earn money on your schedule with accurate Google Maps navigation",
+          cta: "Be the first to try!",
+          cta2: "Sign up for the beta test or join as a partner or courier",
+          download: "Join Beta Test",
+          joinPartner: "Become a Partner",
+          joinCourier: "Become a Courier",
+          formName: "Name",
+          formEmail: "Email",
+          formPhone: "Phone",
+          formPartnerName: "Restaurant/Shop Name",
+          submit: "Submit",
+          footer: "© 2025 Yamo — Tbilisi, Georgia"
+        },
+        ru: {
+          tagline: "Всё, что нужно — доставка быстро и просто",
+          features: "Наши возможности",
+          f1: "Доставка с рынков и магазинов",
+          f1desc: "Yamo позволяет заказать курьера для продуктов, хлеба или любых товаров с местного рынка.",
+          f2: "Доставка по запросу",
+          f2desc: "Просто скажи 'хочу лимоны и воду' — Yamo позаботится об остальном.",
+          f3: "Прозрачная связь с курьером",
+          f3desc: "Пиши, кликай или говори — всё в реальном времени.",
+          howItWorks: "Как это работает",
+          step1: "Скачай приложение",
+          step1desc: "Скачай приложение Yamo из App Store или Google Play",
+          step2: "Выбери сервис",
+          step2desc: "Выбирай из ресторанов, рынков или используй доставку по запросу",
+          step3: "Получи заказ",
+          step3desc: "Отслеживай заказ в реальном времени и наслаждайся быстрой доставкой",
+          forms: "Присоединяйся",
+          formUsers: "Для пользователей",
+          formUsersDesc: "Запишись на бета-тест и получи 50% скидку на первый заказ",
+          formPartners: "Для партнеров",
+          formPartnersDesc: "Присоединяйся к нашей платформе с комиссией 10% в первые 3 месяца",
+          formCouriers: "Для курьеров",
+          formCouriersDesc: "Зарабатывай по своему графику с точной навигацией Google Maps",
+          cta: "Стань первым пользователем!",
+          cta2: "Запишись на бета-тест или присоединяйся как партнер или курьер",
+          download: "Записаться на бета-тест",
+          joinPartner: "Стать партнером",
+          joinCourier: "Стать курьером",
+          formName: "Имя",
+          formEmail: "Email",
+          formPhone: "Телефон",
+          formPartnerName: "Название ресторана/магазина",
+          submit: "Отправить",
+          footer: "© 2025 Yamo — Тбилиси, Грузия"
+        }
+      };
+      const t = translations[lang];
+      document.documentElement.lang = lang;
+      document.getElementById('tagline').innerText = t.tagline;
+      document.getElementById('features-title').innerText = t.features;
+      document.getElementById('f1').innerText = t.f1;
+      document.getElementById('f1desc').innerText = t.f1desc;
+      document.getElementById('f2').innerText = t.f2;
+      document.getElementById('f2desc').innerText = t.f2desc;
+      document.getElementById('f3').innerText = t.f3;
+      document.getElementById('f3desc').innerText = t.f3desc;
+      document.getElementById('how-it-works-title').innerText = t.howItWorks;
+      document.getElementById('step1').innerText = t.step1;
+      document.getElementById('step1desc').innerText = t.step1desc;
+      document.getElementById('step2').innerText = t.step2;
+      document.getElementById('step2desc').innerText = t.step2desc;
+      document.getElementById('step3').innerText = t.step3;
+      document.getElementById('step3desc').innerText = t.step3desc;
+      document.getElementById('forms-title').innerText = t.forms;
+      document.getElementById('form-users-title').innerText = t.formUsers;
+      document.getElementById('form-users-desc').innerText = t.formUsersDesc;
+      document.getElementById('form-partners-title').innerText = t.formPartners;
+      document.getElementById('form-partners-desc').innerText = t.formPartnersDesc;
+      document.getElementById('form-couriers-title').innerText = t.formCouriers;
+      document.getElementById('form-couriers-desc').innerText = t.formCouriersDesc;
+      document.getElementById('cta').innerText = t.cta;
+      document.getElementById('cta2').innerText = t.cta2;
+      document.getElementById('download').innerText = t.download;
+      document.getElementById('join-partner').innerText = t.joinPartner;
+      document.getElementById('join-courier').innerText = t.joinCourier;
+      document.getElementById('form-user-email').placeholder = t.formEmail;
+      document.getElementById('form-partner-name').placeholder = t.formPartnerName;
+      document.getElementById('form-partner-email').placeholder = t.formEmail;
+      document.getElementById('form-partner-phone').placeholder = t.formPhone;
+      document.getElementById('form-courier-name').placeholder = t.formName;
+      document.getElementById('form-courier-email').placeholder = t.formEmail;
+      document.getElementById('form-courier-phone').placeholder = t.formPhone;
+      document.querySelectorAll('.submit-btn').forEach(btn => btn.innerText = t.submit);
+      document.getElementById('footer').innerText = t.footer;
+    }
+    function submitForm(type) {
+      alert(`Спасибо за заявку (${type})! Мы свяжемся с вами скоро.`);
+      document.getElementById(`${type}-form`).reset();
+    }
+    document.addEventListener('DOMContentLoaded', () => setLang('ka'));
+  </script>
+</head>
+<body>
+  <header>
+    <div class="container header-content">
+      <div class="logo">
+        <i class="fas fa-bolt"></i>
+        <span>Yamo</span>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#features" aria-label="Перейти к особенностям">Особенности</a></li>
+          <li><a href="#how-it-works" aria-label="Перейти к разделу как работает">Как работает</a></li>
+          <li><a href="#forms" aria-label="Перейти к формам">Присоединяйся</a></li>
+        </ul>
+      </nav>
+      <div class="lang-switch">
+        <button onclick="setLang('ka')" aria-label="Переключить на грузинский">ქართული</button>
+        <button onclick="setLang('en')" aria-label="Переключить на английский">English</button>
+        <button onclick="setLang('ru')" aria-label="Переключить на русский">Русский</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Yamo</h1>
+        <p id="tagline">ყველაფერი რაც გინდა, ადგილზე — სწრაფად და მარტივად</p>
+        <div class="app-badges">
+          <a href="#forms" class="app-badge" aria-label="Записаться на бета-тест через App Store">
+            <i class="fab fa-apple"></i>
+            <span>App Store</span>
+          </a>
+          <a href="#forms" class="app-badge" aria-label="Записаться на бета-тест через Google Play">
+            <i class="fab fa-google-play"></i>
+            <span>Google Play</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="features">
+      <div class="container">
+        <h2 class="section-title" id="features-title">ჩვენი შესაძლებლობები</h2>
+        <div class="features-grid">
+          <div class="feature">
+            <i class="fas fa-shopping-basket"></i>
+            <h3 id="f1">მიტანა ბაზრიდან და მაღაზიიდან</h3>
+            <p id="f1desc">Yamo გაძლევს საშუალებას, გამოიძახო კურიერი პროდუქტების, პურის ან ნებისმიერი ნივთისთვის მეზობელი ბაზრიდან.</p>
+          </div>
+          <div class="feature">
+            <i class="fas fa-microphone"></i>
+            <h3 id="f2">გადატანა მოთხოვნით</h3>
+            <p id="f2desc">თქვი უბრალოდ 'მინდა ლიმონი და წყალი' — და Yamo იზრუნებს დანარჩензე.</p>
+          </div>
+          <div class="feature">
+            <i class="fas fa-comments"></i>
+            <h3 id="f3">გამჭვირვალე კავშირი კურიერთან</h3>
+            <p id="f3desc">დაწერე, დააწკაპუნე ან ილაპარაკე — ყველაფერი რეალურ დროში.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="how-it-works">
+      <div class="container">
+        <h2 class="section-title" id="how-it-works-title">როგორ მუშაობს</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="step-number">1</div>
+            <h3 id="step1">ჩამოტვირთე აპი</h3>
+            <p id="step1desc">ჩამოტვირთე Yamo აპი App Store-იდან ან Google Play-იდან</p>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <h3 id="step2">აირჩიე სერვისი</h3>
+            <p id="step2desc">აირჩიე რესტორნებიდან, ბაზრებიდან ან გამოიყენე მოთხოვნით მიტანის სერვისი</p>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <h3 id="step3">მიიღე შეკვეთა</h3>
+            <p id="step3desc">თვალი ადევნე შეკვეთას რეალურ დროში და ისიამოვნე სწრაფი მიწოდებით</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="forms" class="forms">
+      <div class="container">
+        <h2 class="section-title" id="forms-title">შემოგვიერთდი</h2>
+        <div class="form-container">
+          <div class="form-card">
+            <h3 id="form-users-title">მომხმარებლებისთვის</h3>
+            <p id="form-users-desc">გამოიწერე ბეტა-ტესტისთვის და მიიღე 50% ფასდაკლება პირველ შეკვეთაზე</p>
+            <form id="user-form" onsubmit="submitForm('user'); return false;">
+              <div class="form-group">
+                <label for="form-user-email">ელ. ფოსტა</label>
+                <input type="email" id="form-user-email" class="form-control" placeholder="ელ. ფოსტა" required aria-required="true">
+              </div>
+              <button type="submit" class="btn btn-primary submit-btn">გაგზავნა</button>
+            </form>
+          </div>
+          <div class="form-card">
+            <h3 id="form-partners-title">პარტნიორებისთვის</h3>
+            <p id="form-partners-desc">შემოუერთდი ჩვენს პლატფორმას, მიიღე 10% კომისია პირველი 3 თვის განმავლობაში</p>
+            <form id="partner-form" onsubmit="submitForm('partner'); return false;">
+              <div class="form-group">
+                <label for="form-partner-name">რესტორნის/მაღაზიის სახელი</label>
+                <input type="text" id="form-partner-name" class="form-control" placeholder="რესტორნის/მაღაზიის სახელი" required aria-required="true">
+              </div>
+              <div class="form-group">
+                <label for="form-partner-email">ელ. ფოსტა</label>
+                <input type="email" id="form-partner-email" class="form-control" placeholder="ელ. ფოსტა" required aria-required="true">
+              </div>
+              <div class="form-group">
+                <label for="form-partner-phone">ტელეფონი</label>
+                <input type="tel" id="form-partner-phone" class="form-control" placeholder="ტელეფონი">
+              </div>
+              <button type="submit" class="btn btn-primary submit-btn">გაგზავნა</button>
+            </form>
+          </div>
+          <div class="form-card">
+            <h3 id="form-couriers-title">კურიერებისთვის</h3>
+            <p id="form-couriers-desc">იშოვე ფული თქვენი გრაფიკით, Google Maps-ის ზუსტი ნავიგაციით</p>
+            <form id="courier-form" onsubmit="submitForm('courier'); return false;">
+              <div class="form-group">
+                <label for="form-courier-name">სახელი</label>
+                <input type="text" id="form-courier-name" class="form-control" placeholder="სახელი" required aria-required="true">
+              </div>
+              <div class="form-group">
+                <label for="form-courier-email">ელ. ფოსტა</label>
+                <input type="email" id="form-courier-email" class="form-control" placeholder="ელ. ფოსტა" required aria-required="true">
+              </div>
+              <div class="form-group">
+                <label for="form-courier-phone">ტელეფონი</label>
+                <input type="tel" id="form-courier-phone" class="form-control" placeholder="ტელეფონი">
+              </div>
+              <button type="submit" class="btn btn-primary submit-btn">გაგზავნა</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="container">
+        <h2 id="cta">გახდი პირველი მომხმარებელი!</h2>
+        <p id="cta2">გამოიწერე ბეტა-ტესტი ან შემოგვიერთდი როგორც პარტნიორი ან კურიერი</p>
+        <div class="cta-buttons">
+          <a href="#forms" class="btn btn-primary" id="download">გამოიწერე ბეტა-ტესტი</a>
+          <a href="#forms" class="btn btn-outline" id="join-partner">შემოუერთდი პარტნიორად</a>
+          <a href="#forms" class="btn btn-outline" id="join-courier">გახდი კურიერი</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-links">
+          <h4>Yamo</h4>
+          <p>Всё, что нужно, доставка быстро и просто</p>
+          <div class="social-links">
+            <a href="https://t.me/yamo_delivery" aria-label="Telegram Yamo"><i class="fab fa-telegram"></i></a>
+            <a href="https://instagram.com/yamo_delivery" aria-label="Instagram Yamo"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+        <div class="footer-links">
+          <h4>Быстрые ссылки</h4>
+          <ul>
+            <li><a href="#features">Особенности</a></li>
+            <li><a href="#how-it-works">Как работает</a></li>
+            <li><a href="#forms">Присоединяйся</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="copyright">
+        <p id="footer">© 2025 Yamo — თბილისი, საქართველო</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
